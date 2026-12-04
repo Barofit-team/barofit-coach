@@ -1,0 +1,49 @@
+{
+  "user_profile": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "nickname": "테스트 사용자",
+    "profileImageUrl": null,
+    "role": "USER",
+    "isOnboarded": true,
+    "profile": {
+      "heightCm": 175,
+      "weightKg": 70,
+      "weeklyWorkoutDays": 3,
+      "discomfortAreas": []
+    }
+  },
+  "exercise_catalog": [
+    {
+      "id": "squat",
+      "name": "스쿼트",
+      "description": "하체 근력 운동"
+    },
+    {
+      "id": "pushup",
+      "name": "푸시업",
+      "description": "상체 근력 운동"
+    },
+    {
+      "id": "plank",
+      "name": "플랭크",
+      "description": "코어 안정화 운동"
+    }
+  ],
+  "workout_history": [],
+  "weekly_progress": {
+    "weekStart": "2026-11-30",
+    "weeklyGoal": 3,
+    "completedCount": 0,
+    "goalProgress": 0,
+    "completedDates": [],
+    "streakWeeks": 0
+  },
+  "recommended_routines": {
+    "recommendations": [],
+    "notice": null
+  },
+  "weekly_plan": {
+    "weekStart": "2026-11-30",
+    "days": []
+  }
+}
