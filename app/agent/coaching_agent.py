@@ -242,16 +242,24 @@ class CoachingAgent(AgentOrchestrator):
 
         settings = get_settings()
 
+        # 운영 API 및 실제 사용자 데이터 접근 제한
         if (
             settings.app_env != "local"
             or not settings.use_mock_api
-            or not settings.use_mock_llm
         ):
             raise RuntimeError(
-                "CoachingAgent requires local mock mode"
+                "CoachingAgent requires local mock API mode"
             )
 
+        if settings.use_mock_llm:
+            llm_client = CoachingMockLLM()
+
+        else:
+            from app.agent.llm_client import create_llm_client
+
+            llm_client = create_llm_client()
+
         super().__init__(
-            llm_client=CoachingMockLLM(),
+            llm_client=llm_client,
             tool_registry=CoachingRegistry(),
         )

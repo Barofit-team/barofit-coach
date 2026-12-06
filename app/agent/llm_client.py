@@ -30,6 +30,10 @@ class LLMResult:
         default_factory=list
     )
 
+    usage: dict[str, int] = field(
+        default_factory=dict
+    )
+
 
 class LLMClientProtocol(Protocol):
 
@@ -455,25 +459,29 @@ class OpenAILLMClient:
         )
 
 
-def create_llm_client() -> LLMClientProtocol:
-
+def create_llm_client():
     settings = get_settings()
 
+    # 현재 개발 범위는 로컬 Mock 운동 데이터로 제한
+    if (
+        settings.app_env != "local"
+        or not settings.use_mock_api
+    ):
+        raise RuntimeError(
+            "LLM client requires local mock API mode"
+        )
+
     if settings.use_mock_llm:
-
-        if (
-            settings.app_env != "local"
-            or not settings.use_mock_api
-        ):
-            raise RuntimeError(
-                "Mock LLM is only allowed with local mock data"
-            )
-
         return MockLLMClient()
 
-    if settings.llm_provider == "openai":
+    provider = settings.llm_provider.lower().strip()
+
+    if provider == "openai":
         return OpenAILLMClient()
 
-    raise RuntimeError(
-        "Unsupported LLM provider"
-    )
+    if provider == "gemini":
+        from app.agent.gemini_client import GeminiLLMClient
+
+        return GeminiLLMClient()
+
+    raise RuntimeError("Unsupported LLM provider")

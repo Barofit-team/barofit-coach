@@ -4,6 +4,10 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from typing import Literal
+from pydantic import Field
+from app.schemas.routine import RoutineCard
+
 
 class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -31,6 +35,8 @@ class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
     content: str
     created_at: datetime
+    response_type: Literal["text", "routine_recommendation"] = "text"
+    recommended_routines: list[RoutineCard] = Field(default_factory=list)
 
 
 class ChatResponse(BaseModel):
@@ -46,6 +52,8 @@ class ChatResponse(BaseModel):
     mock_mode: bool = True
     mock_llm: bool = True
     error: str | None = None
+    response_type: Literal["text", "routine_recommendation"] = "text"
+    recommended_routines: list[RoutineCard] = Field(default_factory=list)
 
 
 class SessionResponse(BaseModel):
@@ -57,5 +65,22 @@ class SessionResponse(BaseModel):
 
 class SessionHistoryResponse(SessionResponse):
     messages: list[ChatMessage] = Field(
+        default_factory=list
+    )
+
+
+class SessionListItem(SessionResponse):
+
+    title: str
+    last_message: str
+
+
+class SessionListResponse(BaseModel):
+
+    total: int = Field(ge=0)
+    limit: int = Field(ge=1, le=100)
+    offset: int = Field(ge=0)
+
+    items: list[SessionListItem] = Field(
         default_factory=list
     )
