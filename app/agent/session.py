@@ -52,6 +52,9 @@ class ConversationSession:
 
     active_requests: int = 0
 
+    # 인증된 세션의 소유자
+    user_id: str = "mock-user"
+
 
 class SessionManager:
 

@@ -1,3 +1,7 @@
+from app.api.credential_middleware import (
+    CredentialCleanupMiddleware,
+)
+
 from fastapi import FastAPI
 
 from app.api.health import (
@@ -21,6 +25,10 @@ app = FastAPI(
     ),
 )
 
+app.add_middleware(
+    CredentialCleanupMiddleware
+)
+
 app.include_router(health_router)
 app.include_router(chat_router)
 
@@ -35,3 +43,9 @@ async def root():
         "health": "/health",
         "chat": "/api/v1/chat",
     }
+
+
+# STEP 27: Recover interrupted usage reservations
+from app.services.usage_runtime import install_usage_recovery
+
+install_usage_recovery(app)

@@ -1,3 +1,5 @@
+from app.services.retry_policy import ProviderFailure
+
 import json
 
 from dataclasses import dataclass, field
@@ -33,6 +35,7 @@ class AgentResult:
     success: bool = True
     mock_mode: bool = True
     error: str | None = None
+    recommended_routines: list = field(default_factory=list)
 
 
 class AgentOrchestrator:
@@ -150,6 +153,16 @@ class AgentOrchestrator:
                     instructions=instructions,
                     input_items=input_items,
                     tools=tools,
+                )
+
+            except ProviderFailure as failure:
+
+                return AgentResult(
+                    answer=failure.detail["message"],
+                    tools_used=tools_used,
+                    iterations=iteration,
+                    success=False,
+                    error=failure.code,
                 )
 
             except Exception:
