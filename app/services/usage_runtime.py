@@ -74,56 +74,61 @@ def install_usage_recovery(app):
 
                 manager = get_configured_session_manager()
 
-                database_path = (
-                    manager.repository.database.path
-                )
+                database = manager.repository.database
 
-                lock_path = database_path.with_name(
-                    database_path.name + ".usage.lock"
-                )
+                if getattr(database, "dialect", "sqlite") == "postgresql":
+                    get_usage_service(manager)
+                    if settings.use_idempotency:
+                        get_idempotency_service(manager)
+                else:
+                    database_path = database.path
 
-                descriptor = os.open(
-                    lock_path,
-                    os.O_CREAT | os.O_RDWR,
-                    0o600,
-                )
-
-                try:
-
-                    # 동일 DB의 중복 서버 실행 방지
-                    fcntl.flock(
-                        descriptor,
-                        fcntl.LOCK_EX | fcntl.LOCK_NB,
+                    lock_path = database_path.with_name(
+                        database_path.name + ".usage.lock"
                     )
 
-                except BlockingIOError:
+                    descriptor = os.open(
+                        lock_path,
+                        os.O_CREAT | os.O_RDWR,
+                        0o600,
+                    )
 
-                    raise RuntimeError(
-                        "Another usage-enabled server "
-                        "is using this database"
-                    ) from None
+                    try:
 
-                service = get_usage_service(manager)
+                        # 동일 DB의 중복 서버 실행 방지
+                        fcntl.flock(
+                            descriptor,
+                            fcntl.LOCK_EX | fcntl.LOCK_NB,
+                        )
 
-                # Version 3 마이그레이션 보장
-                if settings.use_idempotency:
+                    except BlockingIOError:
 
-                    get_idempotency_service(manager)
+                        raise RuntimeError(
+                            "Another usage-enabled server "
+                            "is using this database"
+                        ) from None
 
-                recovered = recover_pending_requests(
-                    manager.repository.database,
-                    include_idempotency=settings.use_idempotency,
-                )
+                    service = get_usage_service(manager)
 
-                logger.info(
-                    "Recovered usage reservations: %d",
-                    recovered["usage"],
-                )
+                    # Version 3 마이그레이션 보장
+                    if settings.use_idempotency:
 
-                logger.info(
-                    "Recovered idempotency requests: %d",
-                    recovered["requests"],
-                )
+                        get_idempotency_service(manager)
+
+                    recovered = recover_pending_requests(
+                        database,
+                        include_idempotency=settings.use_idempotency,
+                    )
+
+                    logger.info(
+                        "Recovered usage reservations: %d",
+                        recovered["usage"],
+                    )
+
+                    logger.info(
+                        "Recovered idempotency requests: %d",
+                        recovered["requests"],
+                    )
 
             async with original_lifespan(
                 application
