@@ -22,6 +22,10 @@ from app.repositories.database import (
     PROJECT_ROOT,
 )
 
+from app.repositories.postgres_database import (
+    PostgresDatabase,
+)
+
 from app.repositories.session_repository import (
     SessionRepository,
 )
@@ -32,6 +36,24 @@ def create_persistent_manager(database_path):
 
     database = SQLiteDatabase(
         database_path
+    )
+
+    repository = SessionRepository(
+        database
+    )
+
+    return PersistentSessionManager(
+        repository
+    )
+
+
+@lru_cache(maxsize=1)
+def create_postgres_persistent_manager(dsn, min_size=1, max_size=4):
+
+    database = PostgresDatabase(
+        dsn,
+        min_size=min_size,
+        max_size=max_size,
     )
 
     repository = SessionRepository(
@@ -59,6 +81,13 @@ def get_configured_session_manager():
 
         raise RuntimeError(
             "Persistence requires local mock mode"
+        )
+
+    if settings.has_postgres_config():
+        return create_postgres_persistent_manager(
+            settings.build_postgres_dsn(),
+            settings.db_pool_min_size,
+            settings.db_pool_max_size,
         )
 
     path = Path(
