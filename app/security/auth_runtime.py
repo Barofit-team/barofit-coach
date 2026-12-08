@@ -38,6 +38,11 @@ def validate_live_auth_mode(settings):
             "Live backend configuration rejected"
         ) from None
 
+    # PostgreSQL(RDS) 설정 시 별도 파일 경로 검증 생략
+    if settings.has_postgres_config():
+        settings.build_postgres_dsn()
+        return
+
     # 실제 연동용 DB를 기존 Mock DB와 분리
     path = Path(
         settings.session_database_path

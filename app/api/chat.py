@@ -19,6 +19,7 @@ from app.api.request_identity import get_request_user_id
 from app.api.session_scope import session_scope
 
 import sqlite3
+from app.repositories.database import DB_ERRORS
 
 from fastapi import Header
 
@@ -245,7 +246,7 @@ async def chat(
             detail="Session not found or expired",
         ) from None
 
-    except sqlite3.Error:
+    except DB_ERRORS:
 
         raise HTTPException(
             status_code=503,
@@ -621,7 +622,7 @@ async def chat_stream(
                 },
             )
 
-        except sqlite3.Error:
+        except DB_ERRORS:
 
             yield encode_sse(
                 "error",

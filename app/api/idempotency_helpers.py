@@ -2,6 +2,7 @@ from app.repositories.ownership import MOCK_USER_ID
 
 import logging
 import sqlite3
+from app.repositories.database import DB_ERRORS
 
 from uuid import UUID
 
@@ -141,7 +142,7 @@ def begin_request_execution(
             detail=error.detail,
         ) from None
 
-    except sqlite3.Error:
+    except DB_ERRORS:
 
         raise HTTPException(
             status_code=503,

@@ -4,6 +4,12 @@ import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
 
+try:
+    import psycopg as _psycopg
+    DB_ERRORS = (sqlite3.Error, _psycopg.Error)
+except ImportError:
+    DB_ERRORS = (sqlite3.Error,)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -67,6 +73,7 @@ ON chat_sessions (
 
 
 class SQLiteDatabase:
+    dialect = "sqlite"
 
     def __init__(self, database_path=None):
 
