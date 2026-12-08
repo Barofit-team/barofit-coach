@@ -42,3 +42,15 @@ venv/
 .coverage
 htmlcov/
 *.log
+
+# Local chat database
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Backend integration example
+!docs/handoff/.env.backend-integration.example

@@ -1,0 +1,96 @@
+{
+  "workout_history": [
+    {
+      "days_before_week_start": 1,
+      "routine_name": "초급 하체 루틴",
+      "category": "LOWER_BODY"
+    },
+    {
+      "days_before_week_start": 3,
+      "routine_name": "초급 상체 루틴",
+      "category": "UPPER_BODY"
+    }
+  ],
+  "routines": [
+    {
+      "routine_id": "mock-routine-001",
+      "name": "초급 상체 루틴",
+      "category": "UPPER_BODY",
+      "exercises": ["푸시업"],
+      "exercise_count": 1,
+      "estimated_minutes": 15,
+      "estimated_kcal": null
+    },
+    {
+      "routine_id": "mock-routine-002",
+      "name": "초급 코어 루틴",
+      "category": "CORE",
+      "exercises": ["플랭크"],
+      "exercise_count": 1,
+      "estimated_minutes": 10,
+      "estimated_kcal": null
+    },
+    {
+      "routine_id": "mock-routine-003",
+      "name": "초급 하체 루틴",
+      "category": "LOWER_BODY",
+      "exercises": ["스쿼트"],
+      "exercise_count": 1,
+      "estimated_minutes": 15,
+      "estimated_kcal": null
+    }
+  ],
+  "posture_reports": [
+    {
+      "exercise_name": "스쿼트",
+      "posture_score": 65,
+      "tracking_available_pct": 96,
+      "evaluated_reps": 20,
+      "error_count_basis": "repetition",
+      "errors": [
+        {
+          "code": "KNEE_VALGUS",
+          "name": "무릎 안쪽 모임",
+          "count": 8,
+          "improvement": "무릎이 발끝과 비슷한 방향을 향하도록 유지하세요."
+        },
+        {
+          "code": "EXCESSIVE_FORWARD_LEAN",
+          "name": "상체 과도한 숙임",
+          "count": 5,
+          "improvement": "무리하게 깊이 내려가지 말고 몸통을 안정적으로 유지하세요."
+        }
+      ]
+    },
+    {
+      "exercise_name": "푸시업",
+      "posture_score": 78,
+      "tracking_available_pct": 95,
+      "evaluated_reps": 20,
+      "error_count_basis": "repetition",
+      "errors": [
+        {
+          "code": "HIP_SAG",
+          "name": "허리 처짐",
+          "count": 3,
+          "improvement": "복부에 힘을 주고 어깨부터 골반까지 몸통을 안정적으로 유지하세요."
+        }
+      ]
+    },
+    {
+      "exercise_name": "플랭크",
+      "posture_score": 92,
+      "tracking_available_pct": 98,
+      "evaluated_reps": null,
+      "error_count_basis": "episode",
+      "errors": [
+        {
+          "code": "HIP_HEIGHT",
+          "name": "골반 높이 오류",
+          "count": 1,
+          "improvement": "골반이 지나치게 올라가거나 내려가지 않도록 유지하세요."
+        }
+      ]
+    }
+  ]
+}
