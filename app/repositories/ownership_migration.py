@@ -14,6 +14,9 @@ def migrate_ownership_schema(database: SQLiteDatabase):
     # 기존 Version 1~3 구조 보장
     migrate_idempotency_schema(database)
 
+    if getattr(database, "dialect", "sqlite") == "postgresql":
+        return OWNERSHIP_SCHEMA_VERSION
+
     with database.connection() as conn:
 
         conn.execute("BEGIN IMMEDIATE")

@@ -45,6 +45,9 @@ def migrate_usage_schema(database: SQLiteDatabase):
     # 기존 대화 테이블 초기화 및 버전 검증
     database.initialize()
 
+    if getattr(database, "dialect", "sqlite") == "postgresql":
+        return USAGE_SCHEMA_VERSION
+
     with database.connection() as connection:
 
         # 마이그레이션 전체를 하나의 트랜잭션으로 처리
@@ -159,6 +162,9 @@ def migrate_idempotency_schema(database: SQLiteDatabase):
 
     # Version 1 및 Version 2 기반 구조 보장
     migrate_usage_schema(database)
+
+    if getattr(database, "dialect", "sqlite") == "postgresql":
+        return IDEMPOTENCY_SCHEMA_VERSION
 
     with database.connection() as connection:
 
