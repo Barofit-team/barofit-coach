@@ -56,13 +56,12 @@ class GeminiLLMClient:
 
         settings = get_settings()
 
-        # 현재는 로컬 Mock 운동 데이터만 허용
-        if (
-            settings.app_env != "local"
-            or not settings.use_mock_api
+        if settings.app_env != "local" or (
+            not settings.use_mock_api
+            and settings.enable_live_backend is not True
         ):
             raise RuntimeError(
-                "Gemini requires local mock API mode"
+                "Gemini requires local mock API or approved live backend mode"
             )
 
         if not settings.gemini_api_key:

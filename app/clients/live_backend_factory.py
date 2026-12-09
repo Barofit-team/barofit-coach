@@ -24,12 +24,10 @@ from app.security.auth_config import (
 
 def build_live_policy(settings, auth_settings):
 
-    # 초기 실제 연동에서는 외부 LLM 사용 차단
     if (
         getattr(settings, "enable_live_backend", False) is not True
         or settings.use_mock_api
         or not settings.use_jwt_auth
-        or not settings.use_mock_llm
     ):
 
         raise RuntimeError(
