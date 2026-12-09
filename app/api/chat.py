@@ -332,6 +332,9 @@ async def delete_session(
 
 # STEP 25: SSE Streaming API
 import asyncio
+import logging
+
+logger = logging.getLogger(__name__)
 
 from contextlib import aclosing
 
@@ -622,8 +625,9 @@ async def chat_stream(
                 },
             )
 
-        except DB_ERRORS:
+        except DB_ERRORS as exc:
 
+            logger.warning("Chat stream DB error: exc=%s(%s)", type(exc).__name__, exc)
             yield encode_sse(
                 "error",
                 build_error_detail(
@@ -631,8 +635,9 @@ async def chat_stream(
                 ),
             )
 
-        except Exception:
+        except Exception as exc:
 
+            logger.warning("Chat stream unexpected error: exc=%s(%s)", type(exc).__name__, exc)
             yield encode_sse(
                 "error",
                 {
