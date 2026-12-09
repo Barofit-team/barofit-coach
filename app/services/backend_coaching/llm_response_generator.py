@@ -1,6 +1,9 @@
 import asyncio
 import json
+import logging
 import math
+
+logger = logging.getLogger(__name__)
 
 from dataclasses import dataclass, field
 
@@ -270,33 +273,37 @@ class CoachingResponseGenerator:
             # 연결 종료 및 작업 취소 전파
             raise
 
-        except TimeoutError:
+        except TimeoutError as exc:
 
+            logger.warning("Coaching LLM fallback: tool=%s reason=provider_timeout exc=%s", tool_name, type(exc).__name__)
             return CoachingGeneration(
                 answer=base_answer,
                 mode="fallback",
                 fallback_reason="provider_timeout",
             )
 
-        except ProviderFailure:
+        except ProviderFailure as exc:
 
+            logger.warning("Coaching LLM fallback: tool=%s reason=provider_failure exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return CoachingGeneration(
                 answer=base_answer,
                 mode="fallback",
                 fallback_reason="provider_failure",
             )
 
-        except CoachingOutputError:
+        except CoachingOutputError as exc:
 
+            logger.warning("Coaching LLM fallback: tool=%s reason=invalid_model_output exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return CoachingGeneration(
                 answer=base_answer,
                 mode="fallback",
                 fallback_reason="invalid_model_output",
             )
 
-        except Exception:
+        except Exception as exc:
 
             # Provider 오류 원문 및 민감 정보 노출 방지
+            logger.warning("Coaching LLM fallback: tool=%s reason=generation_failed exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return CoachingGeneration(
                 answer=base_answer,
                 mode="fallback",
