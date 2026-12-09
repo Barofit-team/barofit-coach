@@ -194,6 +194,12 @@ class CoachingResponseGenerator:
                     projected,
                 )
 
+                # 이미 적용된 온보딩 조언은 중복 선택하지 않음
+                if payload.get("onboardingPersonalized") is True:
+
+                    catalog.pop("GOAL", None)
+                    catalog.pop("EXPERIENCE", None)
+
                 output_instruction = (
                     build_personalized_instruction(
                         catalog
