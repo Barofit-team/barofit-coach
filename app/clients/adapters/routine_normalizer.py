@@ -2,6 +2,8 @@ from datetime import date
 
 from pydantic import ValidationError
 
+from app.clients.adapters import log_validation_error
+
 from app.clients.exceptions import (
     BarofitResponseError,
 )
@@ -21,7 +23,8 @@ def validate_response(model, payload, endpoint):
     try:
         return model.model_validate(payload)
 
-    except ValidationError:
+    except ValidationError as exc:
+        log_validation_error(endpoint, exc)
         # 외부 응답 원문 및 개인정보 노출 방지
         raise BarofitResponseError(
             "Invalid routine backend response",
