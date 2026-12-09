@@ -3,6 +3,8 @@ from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
+from app.clients.adapters import log_validation_error
+
 from app.clients.exceptions import (
     BarofitResponseError,
 )
@@ -177,7 +179,8 @@ def normalize_workout_history(
                 raw
             )
 
-        except ValidationError:
+        except ValidationError as exc:
+            log_validation_error("workout_history", exc)
             raise BarofitResponseError(
                 "Invalid workout history response",
                 endpoint="workout_history",
@@ -228,7 +231,8 @@ def normalize_workout_weekly_progress(
             )
         )
 
-    except ValidationError:
+    except ValidationError as exc:
+        log_validation_error("workout_weekly_progress", exc)
         raise BarofitResponseError(
             "Invalid workout weekly progress",
             endpoint="workout_weekly_progress",

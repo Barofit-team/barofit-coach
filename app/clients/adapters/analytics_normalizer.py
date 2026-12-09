@@ -2,6 +2,8 @@ from datetime import timedelta
 
 from pydantic import ValidationError
 
+from app.clients.adapters import log_validation_error
+
 from app.clients.exceptions import (
     BarofitResponseError,
 )
@@ -22,7 +24,8 @@ def validate_statistics(model, payload, endpoint):
     try:
         return model.model_validate(payload)
 
-    except ValidationError:
+    except ValidationError as exc:
+        log_validation_error(endpoint, exc)
         raise BarofitResponseError(
             "Invalid analytics response",
             endpoint=endpoint,

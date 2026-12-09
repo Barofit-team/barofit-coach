@@ -1,3 +1,7 @@
+from app.services.backend_coaching.onboarding_personalization import (
+    personalize_answer,
+)
+
 from datetime import timedelta
 
 from app.clients.exceptions import (
@@ -256,6 +260,16 @@ async def recommend_weekly(facade, today=None):
 
     answer += " 추천 일정은 자동으로 저장되지 않아요."
 
+    base_answer = answer
+
+    answer = personalize_answer(
+        "get_weekly_coaching",
+        account,
+        answer,
+    )
+
+    onboarding_personalized = answer != base_answer
+
     return {
         "dataSource": "backend_contract",
         "isOnboarded": True,
@@ -264,5 +278,6 @@ async def recommend_weekly(facade, today=None):
         "progress": progress,
         "existingPlan": plan,
         **draft,
+        "onboardingPersonalized": onboarding_personalized,
         "answer": answer,
     }

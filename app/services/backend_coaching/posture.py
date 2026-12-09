@@ -1,3 +1,7 @@
+from app.services.backend_coaching.onboarding_personalization import (
+    personalize_answer,
+)
+
 from collections import defaultdict
 
 from app.services.backend_coaching.posture_correction.resolver import (
@@ -113,6 +117,8 @@ def summarize_posture_reports(report_data):
 
 async def analyze_posture(facade, today=None):
 
+    account = await facade.get_user_profile()
+
     today = resolve_today(today)
 
     start, end = get_history_range(
@@ -187,6 +193,16 @@ async def analyze_posture(facade, today=None):
 
         answer += f"\n\n{guidance}"
 
+    base_answer = answer
+
+    answer = personalize_answer(
+        "get_posture_coaching",
+        account,
+        answer,
+    )
+
+    onboarding_personalized = answer != base_answer
+
     return {
         "dataSource": "backend_contract",
         "historyStart": start.isoformat(),
@@ -196,5 +212,6 @@ async def analyze_posture(facade, today=None):
         "availableReports": report_data["availableReports"],
         "missingReports": report_data["missingReports"],
         **analysis,
+        "onboardingPersonalized": onboarding_personalized,
         "answer": answer,
     }

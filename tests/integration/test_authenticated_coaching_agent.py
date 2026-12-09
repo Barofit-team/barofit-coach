@@ -192,6 +192,27 @@ async def test_posture_without_history():
 
     def handler(request):
 
+        # 운동 기록이 없는 신규 사용자의 온보딩 정보
+        if request.url.path == "/api/v1/users/me":
+
+            assert request.method == "GET"
+
+            return httpx.Response(
+                200,
+                json={
+                    "id": credentials.user_id,
+                    "role": "USER",
+                    "isOnboarded": True,
+                    "profile": {
+                        "goal": "HABIT",
+                        "experienceLevel": "NOVICE",
+                        "weeklyWorkoutDays": 3,
+                        "discomfortAreas": [],
+                        "coachingStyle": "FRIENDLY",
+                    },
+                },
+            )
+
         assert request.url.path == (
             "/api/v1/workout-sessions/history"
         )

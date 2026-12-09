@@ -756,6 +756,16 @@ def posture_mcp_backend(monkeypatch):
 
         path = request.url.path
 
+        # 온보딩 개인화에 필요한 사용자 프로필 응답
+        if path == "/api/v1/users/me":
+
+            assert dataset["account"]["id"] == credentials.user_id
+
+            return httpx.Response(
+                200,
+                json=deepcopy(dataset["account"]),
+            )
+
         if path == HISTORY_PATH:
 
             query = dict(request.url.params)

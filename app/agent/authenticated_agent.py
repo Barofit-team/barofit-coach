@@ -1,4 +1,7 @@
 import asyncio
+import logging
+
+logger = logging.getLogger(__name__)
 
 from app.security.auth_policy import AuthenticationError
 
@@ -290,8 +293,9 @@ class AuthenticatedCoachingAgent:
                 recommended_routines=cards,
             )
 
-        except BarofitPermissionError:
+        except BarofitPermissionError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=permission_denied exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "permission_denied"
             )
@@ -299,38 +303,44 @@ class AuthenticatedCoachingAgent:
         except (
             AuthenticationError,
             BarofitAuthenticationError,
-        ):
+        ) as exc:
 
+            logger.warning("Coaching failed: tool=%s code=authentication_failed exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "authentication_failed"
             )
 
-        except BarofitNotFoundError:
+        except BarofitNotFoundError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=resource_unavailable exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "resource_unavailable"
             )
 
-        except BarofitConnectionError:
+        except BarofitConnectionError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=backend_unavailable exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "backend_unavailable"
             )
 
-        except BarofitResponseError:
+        except BarofitResponseError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=invalid_backend_response exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "invalid_backend_response"
             )
 
-        except ToolExecutionError:
+        except ToolExecutionError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=tool_execution_failed exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "tool_execution_failed"
             )
 
-        except TimeoutError:
+        except TimeoutError as exc:
 
+            logger.warning("Coaching failed: tool=%s code=request_timeout exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "request_timeout"
             )
@@ -338,13 +348,15 @@ class AuthenticatedCoachingAgent:
         except ExceptionGroup as exc:
 
             # MCP TaskGroup 종료 시 전달되는 중첩 예외 처리
-            return failure_result(
-                classify_exception(exc)
-            )
+            code = classify_exception(exc)
+            children = ", ".join(f"{type(c).__name__}({c})" for c in exc.exceptions)
+            logger.warning("Coaching failed: tool=%s code=%s group=[%s]", tool_name, code, children)
+            return failure_result(code)
 
-        except Exception:
+        except Exception as exc:
 
             # 내부 오류 원문을 사용자에게 반환하지 않음
+            logger.warning("Coaching failed: tool=%s code=internal_error exc=%s(%s)", tool_name, type(exc).__name__, exc)
             return failure_result(
                 "internal_error"
             )

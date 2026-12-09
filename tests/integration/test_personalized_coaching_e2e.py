@@ -23,8 +23,11 @@ from app.services.backend_coaching.personalized_policy import (
     required_advice_refs,
     resolve_advice_refs,
     render_personalized_output,
+)
+
+from app.services.backend_coaching.onboarding_personalization import (
     GOAL_ADVICE,
-    STYLE_HEADINGS,
+    EXPERIENCE_ADVICE,
 )
 
 from app.services.backend_coaching.posture_correction.registry import (
@@ -66,7 +69,7 @@ QUESTIONS = [
 ]
 
 SELECTED_REFS = {
-    "get_tomorrow_coaching": ["EXPERIENCE"],
+    "get_tomorrow_coaching": ["COMPARE_HISTORY"],
     "get_posture_coaching": ["REVIEW_SCORE"],
     "get_weekly_coaching": ["FOLLOW_SUGGESTIONS"],
 }
@@ -256,16 +259,27 @@ def test_personalized_authenticated_flow(
 
     assert projected["task"] == tool
 
+    assert "coachingStyle" not in (
+        arguments["input_items"][0]["content"]
+    )
+
     data = projected["data"]
 
     catalog = build_advice_catalog(tool, data)
+
+    # 온보딩 엔진에서 이미 처리한 조언 제외
+    catalog.pop("GOAL", None)
+    catalog.pop("EXPERIENCE", None)
 
     required = required_advice_refs(catalog)
 
     selected = SELECTED_REFS[tool]
 
     # 실제로 필수 조언이 누락된 모델 출력을 검증
-    assert set(required) - set(selected)
+    assert set(selected) <= set(catalog)
+
+    if required:
+        assert set(required) - set(selected)
 
     expected_refs = resolve_advice_refs(
         selected,
@@ -317,9 +331,19 @@ def test_personalized_authenticated_flow(
             result["answer"]
         )
 
-        assert STYLE_HEADINGS["FRIENDLY"] in (
+
+        assert EXPERIENCE_ADVICE["NOVICE"] in (
             result["answer"]
         )
+
+        # 목표와 경험 조언 중복 출력 방지
+        assert result["answer"].count(
+            GOAL_ADVICE["WEIGHT_LOSS"]
+        ) == 1
+
+        assert result["answer"].count(
+            EXPERIENCE_ADVICE["NOVICE"]
+        ) == 1
 
     assert_private_data_excluded(
         llm.generate.call_args,
@@ -449,8 +473,12 @@ def test_personalized_user_isolation(
     assert GOAL_ADVICE["STRENGTH"] not in first["answer"]
     assert GOAL_ADVICE["WEIGHT_LOSS"] not in second["answer"]
 
-    assert STYLE_HEADINGS["FRIENDLY"] in first["answer"]
-    assert STYLE_HEADINGS["ANALYTICAL"] in second["answer"]
+
+    assert EXPERIENCE_ADVICE["NOVICE"] in first["answer"]
+    assert EXPERIENCE_ADVICE["INTERMEDIATE"] in second["answer"]
+
+    assert EXPERIENCE_ADVICE["INTERMEDIATE"] not in first["answer"]
+    assert EXPERIENCE_ADVICE["NOVICE"] not in second["answer"]
 
     assert first["recommended_routines"][0]["routine_id"] != (
         second["recommended_routines"][0]["routine_id"]
