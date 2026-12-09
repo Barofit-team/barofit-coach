@@ -47,13 +47,6 @@ EXPERIENCE_ADVICE = {
 }
 
 
-STYLE_HEADINGS = {
-    "FRIENDLY": "회원님의 목표에 맞춰 함께 실천해 봐요!",
-    "CALM": "회원님의 운동 수준에 맞춰 차분하게 진행해 보세요.",
-    "SPARTA": "회원님의 목표를 위해 다음 운동에 집중하세요.",
-    "ANALYTICAL": "운동 프로필 기반 개인화 코칭입니다.",
-}
-
 
 DISCOMFORT_NAMES = {
     "NECK_SHOULDER": "목·어깨",
@@ -116,7 +109,6 @@ def build_onboarding_guidance(tool_name, account):
         return ""
 
     parts = [
-        STYLE_HEADINGS[profile.coachingStyle],
         GOAL_ADVICE[profile.goal],
         EXPERIENCE_ADVICE[profile.experienceLevel],
         QUESTION_ADVICE[tool_name][profile.experienceLevel],

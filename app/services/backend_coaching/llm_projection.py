@@ -31,13 +31,6 @@ EXPERIENCE_LEVELS = frozenset({
     "ADVANCED",
 })
 
-COACHING_STYLES = frozenset({
-    "FRIENDLY",
-    "CALM",
-    "SPARTA",
-    "ANALYTICAL",
-})
-
 ROUTINE_CATEGORIES = frozenset({
     "FULL_BODY",
     "LOWER_BODY",
@@ -72,10 +65,6 @@ def project_profile(profile):
             require_field(profile, "weeklyWorkoutDays"),
             minimum=2,
             maximum=6,
-        ),
-        "coachingStyle": require_enum(
-            require_field(profile, "coachingStyle"),
-            COACHING_STYLES,
         ),
     }
 

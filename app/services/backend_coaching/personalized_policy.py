@@ -63,13 +63,6 @@ EXPERIENCE_ADVICE = MappingProxyType({
 })
 
 
-STYLE_HEADINGS = MappingProxyType({
-    "FRIENDLY": "함께 실천해 봐요.",
-    "CALM": "차분하게 운동을 준비해 보세요.",
-    "SPARTA": "다음 운동에 집중하세요.",
-    "ANALYTICAL": "다음 운동의 핵심 관리 항목입니다.",
-})
-
 
 CATEGORY_NAMES = MappingProxyType({
     "FULL_BODY": "전신",
@@ -349,22 +342,13 @@ def render_personalized_output(
 
     if references:
 
-        profile = data.get("profile", {})
-
-        style = profile.get(
-            "coachingStyle",
-            "FRIENDLY",
-        )
-
-        heading = STYLE_HEADINGS[style]
-
         advice = "\n".join(
             f"- {catalog[ref]}"
             for ref in references
         )
 
         parts.append(
-            f"{heading}\n{advice}"
+            f"다음 운동에서 참고해 주세요.\n{advice}"
         )
 
     closing_message = CLOSING_MESSAGES[closing]

@@ -28,7 +28,6 @@ from app.services.backend_coaching.personalized_policy import (
 from app.services.backend_coaching.onboarding_personalization import (
     GOAL_ADVICE,
     EXPERIENCE_ADVICE,
-    STYLE_HEADINGS,
 )
 
 from app.services.backend_coaching.posture_correction.registry import (
@@ -260,6 +259,10 @@ def test_personalized_authenticated_flow(
 
     assert projected["task"] == tool
 
+    assert "coachingStyle" not in (
+        arguments["input_items"][0]["content"]
+    )
+
     data = projected["data"]
 
     catalog = build_advice_catalog(tool, data)
@@ -328,9 +331,6 @@ def test_personalized_authenticated_flow(
             result["answer"]
         )
 
-        assert STYLE_HEADINGS["FRIENDLY"] in (
-            result["answer"]
-        )
 
         assert EXPERIENCE_ADVICE["NOVICE"] in (
             result["answer"]
@@ -473,8 +473,6 @@ def test_personalized_user_isolation(
     assert GOAL_ADVICE["STRENGTH"] not in first["answer"]
     assert GOAL_ADVICE["WEIGHT_LOSS"] not in second["answer"]
 
-    assert STYLE_HEADINGS["FRIENDLY"] in first["answer"]
-    assert STYLE_HEADINGS["ANALYTICAL"] in second["answer"]
 
     assert EXPERIENCE_ADVICE["NOVICE"] in first["answer"]
     assert EXPERIENCE_ADVICE["INTERMEDIATE"] in second["answer"]

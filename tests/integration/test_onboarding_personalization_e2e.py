@@ -5,7 +5,6 @@ import pytest
 from app.services.backend_coaching.onboarding_personalization import (
     GOAL_ADVICE,
     EXPERIENCE_ADVICE,
-    STYLE_HEADINGS,
     DISCOMFORT_NAMES,
     QUESTION_ADVICE,
 )
@@ -114,7 +113,6 @@ def test_all_buttons_personalized(
 
     assert EXPERIENCE_ADVICE["NOVICE"] in answer_a
 
-    assert STYLE_HEADINGS["FRIENDLY"] in answer_a
 
     assert QUESTION_ADVICE[tool]["NOVICE"] in answer_a
 
@@ -125,7 +123,6 @@ def test_all_buttons_personalized(
 
     assert EXPERIENCE_ADVICE["ADVANCED"] in answer_b
 
-    assert STYLE_HEADINGS["ANALYTICAL"] in answer_b
 
     assert QUESTION_ADVICE[tool]["ADVANCED"] in answer_b
 
@@ -206,7 +203,6 @@ def test_updated_onboarding_reflected(
 
     assert EXPERIENCE_ADVICE["INTERMEDIATE"] in second["answer"]
 
-    assert STYLE_HEADINGS["CALM"] in second["answer"]
 
     assert QUESTION_ADVICE[tool]["INTERMEDIATE"] in second["answer"]
 
@@ -251,5 +247,50 @@ def test_rest_sse_personalization_parity(
     )
 
     assert_stream_answer(events, stream["answer"])
+
+    llm.generate.assert_not_awaited()
+
+
+@pytest.mark.parametrize("endpoint", ENDPOINTS)
+@pytest.mark.parametrize("question,tool", QUESTIONS)
+def test_coaching_style_does_not_change_answer(
+    onboarding_api,
+    headers_a,
+    endpoint,
+    question,
+    tool,
+):
+
+    client, state, llm = onboarding_api
+
+    profile = state["users"][USER_A]["account"]["profile"]
+
+    baseline, events = request_coaching(
+        client, headers_a, question, endpoint
+    )
+
+    assert baseline["success"] is True
+
+    assert_stream_answer(events, baseline["answer"])
+
+    # 코칭 스타일만 변경하여 독립성 확인
+    for style in ["CALM", "SPARTA", "ANALYTICAL"]:
+
+        profile["coachingStyle"] = style
+
+        result, events = request_coaching(
+            client, headers_a, question, endpoint
+        )
+
+        assert result["success"] is True
+        assert result["answer"] == baseline["answer"]
+        assert result["tools_used"] == [tool]
+
+        assert result["recommended_routines"] == (
+            baseline["recommended_routines"]
+        )
+
+        assert_stream_answer(events, result["answer"])
+        assert_saved_answer(client, headers_a, result)
 
     llm.generate.assert_not_awaited()
