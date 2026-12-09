@@ -1,5 +1,7 @@
 from pydantic import ValidationError
 
+from app.clients.adapters import log_validation_error
+
 from app.clients.backend_endpoints import (
     BackendEndpoint,
 )
@@ -29,8 +31,9 @@ def normalize_identity_response(
             payload
         )
 
-    except ValidationError:
+    except ValidationError as exc:
 
+        log_validation_error("user_profile", exc)
         # 원본 개인정보 및 검증 오류 내용 노출 금지
         raise BarofitResponseError(
             "Invalid identity response",
