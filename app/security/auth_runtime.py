@@ -14,7 +14,6 @@ def validate_live_auth_mode(settings):
     # 실제 Backend 연결에 필요한 보호 기능
     if not all((
         settings.use_jwt_auth,
-        settings.use_mock_llm,
         settings.use_mcp_tools,
         settings.use_persistent_sessions,
         settings.use_usage_limits,
