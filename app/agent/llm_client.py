@@ -374,13 +374,13 @@ class OpenAILLMClient:
     def __init__(self):
         settings = get_settings()
 
-        if (
-            settings.app_env != "local"
-            or not settings.use_mock_api
+        if settings.app_env != "local" or (
+            not settings.use_mock_api
+            and settings.enable_live_backend is not True
         ):
             raise RuntimeError(
                 "Real LLM is restricted to local mock data "
-                "until user-data policies are approved"
+                "or approved live backend"
             )
 
         if (
@@ -449,26 +449,29 @@ class OpenAILLMClient:
         return LLMResult(
             text=response.output_text,
             tool_calls=tool_calls,
-            output_items=[
-                item.model_dump(
-                    mode="json",
-                    exclude_none=True,
-                )
-                for item in response.output
-            ],
+            output_items=(
+                [
+                    item.model_dump(
+                        mode="json",
+                        exclude_none=True,
+                    )
+                    for item in response.output
+                ]
+                if tools
+                else []
+            ),
         )
 
 
 def create_llm_client():
     settings = get_settings()
 
-    # 현재 개발 범위는 로컬 Mock 운동 데이터로 제한
-    if (
-        settings.app_env != "local"
-        or not settings.use_mock_api
+    if settings.app_env != "local" or (
+        not settings.use_mock_api
+        and settings.enable_live_backend is not True
     ):
         raise RuntimeError(
-            "LLM client requires local mock API mode"
+            "LLM client requires local mock API or approved live backend mode"
         )
 
     if settings.use_mock_llm:

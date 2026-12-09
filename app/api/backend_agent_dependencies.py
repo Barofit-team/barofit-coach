@@ -16,7 +16,6 @@ def validate_live_execution(settings):
     required = (
         settings.app_env == "local"
         and settings.use_jwt_auth
-        and settings.use_mock_llm
         and settings.use_mcp_tools
         and settings.use_persistent_sessions
         and settings.use_usage_limits
@@ -66,8 +65,34 @@ def get_authenticated_backend_factory():
 
 def get_authenticated_coaching_generator():
 
-    # 외부 LLM 연결 승인 전에는 기본 비활성화
-    return None
+    settings = get_settings()
+
+    if settings.use_mock_api or settings.use_mock_llm:
+        return None
+
+    validate_live_execution(settings)
+
+    from app.agent.llm_client import create_llm_client
+    from app.services.backend_coaching.llm_response_generator import (
+        CoachingResponseGenerator,
+    )
+
+    try:
+        llm_client = create_llm_client()
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "unsupported_environment",
+                "message": "LLM 클라이언트 구성을 확인해 주세요.",
+            },
+        ) from None
+
+    return CoachingResponseGenerator(
+        llm_client,
+        timeout=settings.llm_timeout,
+        personalized=True,
+    )
 
 
 def validate_coaching_generator_mode(
