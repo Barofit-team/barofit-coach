@@ -232,6 +232,9 @@ class _PgConnectionAdapter:
     def execute(self, sql: str, params=()):
         normalized = " ".join(sql.strip().split()).upper()
 
+        if normalized == "BEGIN":
+            return _StaticCursor([])
+
         if normalized == "BEGIN IMMEDIATE":
             # Transaction-scoped advisory lock mirrors SQLite's BEGIN IMMEDIATE serialization
             # safely across multiple EKS replicas without table locks or deadlocks.
@@ -249,6 +252,12 @@ class _PgConnectionAdapter:
         if params:
             return self._conn.execute(translated, tuple(params))
         return self._conn.execute(translated)
+
+    def executemany(self, sql: str, seq_of_params):
+        translated = translate_qmark_to_pyformat(sql)
+        with self._conn.cursor() as cur:
+            cur.executemany(translated, [tuple(p) for p in seq_of_params])
+            return cur
 
 
 class PostgresDatabase:
