@@ -18,7 +18,6 @@ from app.services.backend_coaching.llm_response_policy import (
 from app.services.backend_coaching.personalized_policy import (
     GOAL_ADVICE,
     EXPERIENCE_ADVICE,
-    STYLE_HEADINGS,
     build_advice_catalog,
     validate_personalized_output,
     render_personalized_output,
@@ -102,9 +101,9 @@ def test_experience_personalization(experience):
 
 @pytest.mark.parametrize(
     "style",
-    list(STYLE_HEADINGS),
+    ["FRIENDLY", "CALM", "SPARTA", "ANALYTICAL"],
 )
-def test_style_personalization(style):
+def test_style_independent_personalization(style):
 
     payload = tomorrow_payload()
 
@@ -122,8 +121,16 @@ def test_style_personalization(style):
         data,
     )
 
-    assert answer.startswith(
-        STYLE_HEADINGS[style]
+    assert "coachingStyle" not in data["profile"]
+
+    reference = project(TOMORROW, tomorrow_payload())
+
+    assert data == reference
+
+    assert answer == render_personalized_output(
+        make_output(["GOAL"]),
+        build_advice_catalog(TOMORROW, reference),
+        reference,
     )
 
     assert catalog["GOAL"] in answer

@@ -14,7 +14,6 @@ ALLOWED_FIELDS = frozenset({
     "experienceLevel",
     "weeklyWorkoutDays",
     "discomfortAreas",
-    "coachingStyle",
 
     "recommendations",
     "template",

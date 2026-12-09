@@ -5,7 +5,6 @@ import pytest
 from app.services.backend_coaching.onboarding_personalization import (
     GOAL_ADVICE,
     EXPERIENCE_ADVICE,
-    STYLE_HEADINGS,
     DISCOMFORT_NAMES,
     QUESTION_ADVICE,
     personalize_answer,
@@ -51,7 +50,7 @@ def test_every_onboarding_combination(tool_name):
     cases = product(
         GOAL_ADVICE,
         EXPERIENCE_ADVICE,
-        STYLE_HEADINGS,
+        ("FRIENDLY", "CALM", "SPARTA", "ANALYTICAL"),
         range(2, 7),
         discomfort_options,
     )
@@ -77,7 +76,19 @@ def test_every_onboarding_combination(tool_name):
         assert answer.startswith(BASE_ANSWER)
         assert GOAL_ADVICE[goal] in answer
         assert EXPERIENCE_ADVICE[experience] in answer
-        assert STYLE_HEADINGS[style] in answer
+        reference = make_account(
+            goal=goal,
+            experience=experience,
+            style="FRIENDLY",
+            days=days,
+            discomfort=discomfort,
+        )
+
+        assert answer == personalize_answer(
+            tool_name,
+            reference,
+            BASE_ANSWER,
+        )
         assert QUESTION_ADVICE[tool_name][experience] in answer
 
         if tool_name != "get_posture_coaching":
