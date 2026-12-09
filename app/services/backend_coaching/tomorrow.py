@@ -1,3 +1,7 @@
+from app.services.backend_coaching.onboarding_personalization import (
+    personalize_answer,
+)
+
 from datetime import timedelta
 
 from app.schemas.routine import RoutineCard
@@ -120,6 +124,16 @@ async def recommend_tomorrow(facade, today=None):
             "다시 추천을 요청해 주세요."
         )
 
+    base_answer = answer
+
+    answer = personalize_answer(
+        "get_tomorrow_coaching",
+        account,
+        answer,
+    )
+
+    onboarding_personalized = answer != base_answer
+
     return {
         "dataSource": "backend_contract",
         "date": tomorrow_text,
@@ -133,5 +147,6 @@ async def recommend_tomorrow(facade, today=None):
         "recommendations": recommendations,
         "recommended_routines": cards,
         "planSaved": False,
+        "onboardingPersonalized": onboarding_personalized,
         "answer": answer,
     }
