@@ -196,7 +196,7 @@ class UsageRepository:
                 SELECT *
                 FROM chat_usage_requests
                 WHERE request_id = ?
-                  AND (? IS NULL OR user_id = ?)
+                  AND (CAST(? AS TEXT) IS NULL OR user_id = ?)
                 """,
                 (
                     str(request_id),
@@ -231,7 +231,7 @@ class UsageRepository:
             SELECT status
             FROM chat_usage_requests
             WHERE request_id = ?
-              AND (? IS NULL OR user_id = ?)
+              AND (CAST(? AS TEXT) IS NULL OR user_id = ?)
             """,
             (
                 str(request_id),
@@ -265,7 +265,7 @@ class UsageRepository:
                 updated_at = ?
             WHERE request_id = ?
               AND status = 'reserved'
-              AND (? IS NULL OR user_id = ?)
+              AND (CAST(? AS TEXT) IS NULL OR user_id = ?)
             """,
             (
                 target,
@@ -341,7 +341,7 @@ class UsageRepository:
                     updated_at = ?
                 WHERE request_id = ?
                   AND status = 'reserved'
-                  AND (? IS NULL OR user_id = ?)
+                  AND (CAST(? AS TEXT) IS NULL OR user_id = ?)
                 """,
                 (
                     utc_now(),
