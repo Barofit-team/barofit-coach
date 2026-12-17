@@ -1,3 +1,7 @@
+from app.services.coaching_number_format import (
+    format_coaching_number,
+)
+
 from app.services.backend_coaching.onboarding_personalization import (
     personalize_answer,
 )
@@ -253,7 +257,7 @@ async def recommend_weekly(facade, today=None):
         progress_text = (
             f"이번 주 운동 목표 {goal}일 중 "
             f"{completed}일을 완료했어요. "
-            f"목표 달성률은 {achievement:g}%예요."
+            f"목표 달성률은 {format_coaching_number(achievement)}%예요."
         )
 
         answer = f"{progress_text} {answer}"

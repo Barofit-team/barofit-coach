@@ -737,3 +737,129 @@ async def test_weekly_backend_failure(facade):
         await recommend_weekly(
             facade, TODAY
         )
+
+
+# 사용자 표시용 숫자 포맷팅 검증
+@pytest.mark.parametrize(
+    "value,expected",
+    [
+        (33.3333333, "33.3"),
+        (66.6666667, "66.7"),
+        (83.121212, "83.1"),
+        (92.666666, "92.7"),
+        (100.0, "100"),
+        (85.0, "85"),
+        (0.0, "0"),
+    ],
+)
+def test_coaching_number_format(value, expected):
+    from app.services.coaching_number_format import (
+        format_coaching_number,
+    )
+
+    assert format_coaching_number(value) == expected
+
+
+# 실제 주간 목표 달성률 출력 검증
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "completed_count,expected",
+    [
+        (1, "33.3%"),
+        (2, "66.7%"),
+        (3, "100%"),
+    ],
+)
+async def test_weekly_achievement_number_format(
+    facade,
+    completed_count,
+    expected,
+):
+    account = make_profile()
+    account["profile"]["weeklyWorkoutDays"] = 3
+
+    completed_dates = [
+        (TODAY + timedelta(days=i)).isoformat()
+        for i in range(completed_count)
+    ]
+
+    facade.get_user_profile.return_value = account
+
+    facade.get_weekly_progress.return_value = make_progress(
+        goal=3,
+        completed=completed_dates,
+    )
+
+    result = await recommend_weekly(
+        facade,
+        TODAY + timedelta(days=2),
+    )
+
+    assert f"목표 달성률은 {expected}예요." in result["answer"]
+
+    assert result["completedCount"] == completed_count
+    assert result["weeklyGoal"] == 3
+
+
+# 실제 자세 점수 표시 및 원본 정밀도 보존
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "score,expected",
+    [
+        (83.121212, "83.1"),
+        (92.666666, "92.7"),
+        (85.0, "85"),
+        (0.0, "0"),
+    ],
+)
+async def test_posture_score_number_format(
+    facade,
+    score,
+    expected,
+):
+    facade.get_recent_posture_reports.return_value = (
+        make_report_data([make_report(score)])
+    )
+
+    result = await analyze_posture(facade, TODAY)
+
+    assert f"자세 점수는 {expected}점이에요." in result["answer"]
+
+    assert result["lowestObservedScore"]["postureScore"] == score
+    assert result["evaluations"][0]["postureScore"] == score
+
+
+# Mock 서비스에서도 동일한 출력 정책 적용
+def test_mock_posture_number_format(tmp_path):
+    import json
+
+    from app.services.coaching import CoachingService
+
+    score = 83.121212
+
+    fixture = tmp_path / "coaching.json"
+
+    fixture.write_text(
+        json.dumps({
+            "posture_reports": [{
+                "exercise_name": "스쿼트",
+                "posture_score": score,
+                "tracking_available_pct": 100,
+                "error_count_basis": "repetition",
+                "errors": [],
+            }],
+        }),
+        encoding="utf-8",
+    )
+
+    service = CoachingService(
+        fixture_path=fixture,
+        today=TODAY,
+    )
+
+    result = service.analyze_posture()
+
+    assert "83.1점" in result["answer"]
+    assert "83.121212점" not in result["answer"]
+
+    assert result["posture_analysis"][0]["posture_score"] == score
