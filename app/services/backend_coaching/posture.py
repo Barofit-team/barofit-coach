@@ -1,3 +1,7 @@
+from app.services.coaching_number_format import (
+    format_coaching_number,
+)
+
 from app.services.backend_coaching.onboarding_personalization import (
     personalize_answer,
 )
@@ -153,7 +157,7 @@ async def analyze_posture(facade, today=None):
 
         answer = (
             "조회한 운동 평가 중 상대적으로 낮은 "
-            f"자세 점수는 {score:g}점이에요. "
+            f"자세 점수는 {format_coaching_number(score)}점이에요. "
             "해당 운동의 자세 평가 항목을 확인하고 "
             "정확한 동작을 우선 연습해 보세요."
         )
