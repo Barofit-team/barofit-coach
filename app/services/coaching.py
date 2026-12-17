@@ -1,3 +1,7 @@
+from app.services.coaching_number_format import (
+    format_coaching_number,
+)
+
 import json
 
 from datetime import date, datetime, timedelta
@@ -220,14 +224,14 @@ class CoachingService:
         for report in reports:
             lines.append(
                 f"- {report['exercise_name']}: "
-                f"{report['posture_score']}점"
+                f"{format_coaching_number(report['posture_score'])}점"
             )
 
         lines.extend([
             "",
             "우선 개선이 필요한 운동",
             f"{weakest['exercise_name']} "
-            f"({weakest['posture_score']}점)",
+            f"({format_coaching_number(weakest['posture_score'])}점)",
             "",
             "주요 자세 오류 및 개선 방법",
         ])
