@@ -4,6 +4,11 @@ from app.services.backend_coaching.onboarding_personalization import (
 
 from datetime import timedelta
 
+from app.services.backend_coaching.routine_ranking import (
+    rerank_recommendations,
+    RANKING_GUIDANCE,
+)
+
 from app.schemas.routine import RoutineCard
 
 from app.services.backend_coaching.policy import (
@@ -82,6 +87,19 @@ async def recommend_tomorrow(facade, today=None):
         await facade.get_recommended_routines()
     )["recommendations"][:MAX_RECOMMENDATIONS]
 
+    original_recommendations = list(recommendations)
+
+    recommendations = rerank_recommendations(
+        recommendations,
+        history,
+        today,
+        has_existing_plan=tomorrow_plan["hasPlan"],
+    )
+
+    ranking_changed = (
+        recommendations != original_recommendations
+    )
+
     cards = [
         build_recommendation_card(item)
         for item in recommendations
@@ -123,6 +141,9 @@ async def recommend_tomorrow(facade, today=None):
             "운동 목표와 컨디션을 확인한 후 "
             "다시 추천을 요청해 주세요."
         )
+
+    if ranking_changed:
+        answer += f"\n\n{RANKING_GUIDANCE}"
 
     base_answer = answer
 
