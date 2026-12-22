@@ -201,7 +201,7 @@ class BackendCoachingFacade:
 
         if (
             type(max_sessions) is not int
-            or not 1 <= max_sessions <= 3
+            or not 1 <= max_sessions <= 6
         ):
             raise ValueError("Invalid report session limit")
 
@@ -222,7 +222,8 @@ class BackendCoachingFacade:
         missing = 0
 
         # 인증 사용자의 운동 이력에서 확인된 세션만 조회
-        for session in selected:
+        # 선택된 세션의 순서를 누락 여부와 관계없이 보존
+        for selected_index, session in enumerate(selected):
 
             self._require_owner()
 
@@ -249,6 +250,7 @@ class BackendCoachingFacade:
                 )
 
             reports.append({
+                "selectedIndex": selected_index,
                 "workoutDate": session["workoutDate"],
                 "report": report,
             })

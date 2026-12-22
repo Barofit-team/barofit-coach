@@ -529,17 +529,21 @@ def test_posture_recent_three_sessions_only(
 
     assert result["success"] is True
 
-    # 오래된 10점 리포트는 분석 범위 밖
+    # 기존 자세 분석 범위는 최근 3개 세션으로 유지
+    assert "최근 3개 세션" in result["answer"]
     assert "65점" in result["answer"]
 
+    # 오래된 리포트는 신규 추세 분석을 위해 추가 조회
     requests = report_requests(state)
 
-    assert len(requests) == 3
+    assert len(requests) == 4
 
-    assert not any(
+    assert any(
         older_report["sessionId"] in item["path"]
         for item in requests
     )
+
+    assert "추세 분석은 최근 4개" in result["answer"]
 
     history_requests = [
         item for item in state["requests"]

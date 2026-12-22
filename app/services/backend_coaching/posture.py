@@ -8,6 +8,11 @@ from app.services.backend_coaching.onboarding_personalization import (
 
 from collections import defaultdict
 
+from app.services.backend_coaching.posture_trend import (
+    analyze_posture_trends,
+    render_posture_trends,
+)
+
 from app.services.backend_coaching.posture_correction.resolver import (
     render_correction_guidance,
 )
@@ -17,6 +22,7 @@ from app.services.backend_coaching.policy import (
     get_history_range,
     POSTURE_HISTORY_DAYS,
     MAX_POSTURE_SESSIONS,
+    MAX_POSTURE_TREND_SESSIONS,
 )
 
 
@@ -133,11 +139,43 @@ async def analyze_posture(facade, today=None):
     report_data = await facade.get_recent_posture_reports(
         start,
         end,
-        max_sessions=MAX_POSTURE_SESSIONS,
+        max_sessions=MAX_POSTURE_TREND_SESSIONS,
     )
+
+    trend_report_data = report_data
+
+    # 기존 자세 분석은 최초 3개 선택 세션으로 제한
+    selected_count = min(
+        trend_report_data["selectedSessions"],
+        MAX_POSTURE_SESSIONS,
+    )
+
+    recent_reports = [
+        entry
+        for index, entry in enumerate(
+            trend_report_data["reports"]
+        )
+        if entry.get("selectedIndex", index)
+        < selected_count
+    ]
+
+    report_data = {
+        **trend_report_data,
+        "selectedSessions": selected_count,
+        "availableReports": len(recent_reports),
+        "missingReports": (
+            selected_count - len(recent_reports)
+        ),
+        "reports": recent_reports,
+    }
 
     analysis = summarize_posture_reports(
         report_data
+    )
+
+    # 신규 추세 분석에만 확장된 조회 범위 사용
+    trend_analysis = analyze_posture_trends(
+        trend_report_data
     )
 
     lowest = analysis["lowestObservedScore"]
@@ -197,6 +235,26 @@ async def analyze_posture(facade, today=None):
 
         answer += f"\n\n{guidance}"
 
+    trend_guidance = (
+        f"추세 분석은 최근 "
+        f"{trend_report_data['selectedSessions']}개 "
+        f"선택 세션 중 "
+        f"{trend_report_data['availableReports']}개 "
+        f"리포트를 기준으로 진행했어요.\n"
+        + render_posture_trends(trend_analysis)
+    )
+
+    if trend_report_data["missingReports"]:
+
+        trend_guidance += (
+            "\n조회되지 않은 리포트는 "
+            "추세 분석에서 제외했어요."
+        )
+
+    if len(answer) + len(trend_guidance) + 2 <= 8000:
+
+        answer += f"\n\n{trend_guidance}"
+
     base_answer = answer
 
     answer = personalize_answer(
@@ -216,6 +274,18 @@ async def analyze_posture(facade, today=None):
         "availableReports": report_data["availableReports"],
         "missingReports": report_data["missingReports"],
         **analysis,
+        "trendAnalysis": trend_analysis,
+        "trendScope": {
+            "selectedSessions": (
+                trend_report_data["selectedSessions"]
+            ),
+            "availableReports": (
+                trend_report_data["availableReports"]
+            ),
+            "missingReports": (
+                trend_report_data["missingReports"]
+            ),
+        },
         "onboardingPersonalized": onboarding_personalized,
         "answer": answer,
     }

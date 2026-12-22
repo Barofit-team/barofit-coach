@@ -115,11 +115,15 @@ def make_report(score=80.0, warning=2):
     return {
         "workoutDate": TODAY.isoformat(),
         "report": {
+            "sessionId": str(uuid4()),
+            "status": "COMPLETED",
             "exercises": [
                 {
                     "exerciseId": "pushup",
                     "name": "푸시업",
                     "completedSets": 1,
+                    "actualReps": 10,
+                    "actualDurationSeconds": 30,
                     "postureScore": score,
                 }
             ],
@@ -538,7 +542,7 @@ async def test_posture_coaching(facade):
     facade.get_recent_posture_reports.assert_awaited_once_with(
         date(2026, 11, 8),
         TODAY,
-        max_sessions=3,
+        max_sessions=6,
     )
 
 
